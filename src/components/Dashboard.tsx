@@ -1,6 +1,9 @@
 import { applications } from '../data/applications';
+import { useTheme } from '../hooks/useTheme';
 
 export default function Dashboard() {
+  const { theme } = useTheme();
+  
   const totalApps = applications.length;
   const completed = applications.filter(a => a.migrationStatus === 'completed').length;
   const inProgress = applications.filter(a => a.migrationStatus === 'in_progress').length;
@@ -12,95 +15,94 @@ export default function Dashboard() {
   const helmIssues = applications.filter(a => a.helmChart.status !== 'valid');
 
   return (
-    <div className="space-y-6">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Tableau de bord</h1>
-          <p className="text-gray-500 mt-1">Vue d'ensemble de la migration des socles</p>
+          <h1 style={{ fontSize: '24px', fontWeight: 'bold', color: theme.textPrimary, marginBottom: '4px' }}>Tableau de bord</h1>
+          <p style={{ color: theme.textSecondary, fontSize: '14px' }}>Vue d'ensemble de la migration des socles</p>
         </div>
-        <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-lg px-4 py-2">
-          <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-          <span className="text-sm text-green-700 font-medium">Monitoring actif</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '8px', padding: '8px 16px' }}>
+          <div style={{ width: '8px', height: '8px', background: '#22c55e', borderRadius: '50%' }}></div>
+          <span style={{ fontSize: '14px', color: '#15803d', fontWeight: '500' }}>Monitoring actif</span>
         </div>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-          <div className="flex items-center justify-between">
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+        <div style={{ background: theme.bgSecondary, borderRadius: '12px', border: `1px solid ${theme.border}`, padding: '20px', boxShadow: theme.shadow }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
-              <p className="text-sm text-gray-500">Total Applications</p>
-              <p className="text-3xl font-bold text-gray-900 mt-1">{totalApps}</p>
+              <p style={{ fontSize: '14px', color: theme.textSecondary, marginBottom: '4px' }}>Total Applications</p>
+              <p style={{ fontSize: '30px', fontWeight: 'bold', color: theme.textPrimary, marginTop: '4px' }}>{totalApps}</p>
             </div>
-            <div className="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center">
-              <i className="fas fa-cubes text-blue-500 text-xl"></i>
+            <div style={{ width: '48px', height: '48px', background: '#eff6ff', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <i className="fas fa-cubes" style={{ color: '#3b82f6', fontSize: '20px' }}></i>
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-          <div className="flex items-center justify-between">
+        <div style={{ background: theme.bgSecondary, borderRadius: '12px', border: `1px solid ${theme.border}`, padding: '20px', boxShadow: theme.shadow }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
-              <p className="text-sm text-gray-500">Terminées</p>
-              <p className="text-3xl font-bold text-green-600 mt-1">{completed}</p>
+              <p style={{ fontSize: '14px', color: theme.textSecondary, marginBottom: '4px' }}>Terminées</p>
+              <p style={{ fontSize: '30px', fontWeight: 'bold', color: theme.statusSuccess, marginTop: '4px' }}>{completed}</p>
             </div>
-            <div className="w-12 h-12 bg-green-50 rounded-lg flex items-center justify-center">
-              <i className="fas fa-check-circle text-green-500 text-xl"></i>
+            <div style={{ width: '48px', height: '48px', background: '#f0fdf4', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <i className="fas fa-check-circle" style={{ color: '#22c55e', fontSize: '20px' }}></i>
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-          <div className="flex items-center justify-between">
+        <div style={{ background: theme.bgSecondary, borderRadius: '12px', border: `1px solid ${theme.border}`, padding: '20px', boxShadow: theme.shadow }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
-              <p className="text-sm text-gray-500">En cours</p>
-              <p className="text-3xl font-bold text-blue-600 mt-1">{inProgress}</p>
+              <p style={{ fontSize: '14px', color: theme.textSecondary, marginBottom: '4px' }}>En cours</p>
+              <p style={{ fontSize: '30px', fontWeight: 'bold', color: theme.statusInfo, marginTop: '4px' }}>{inProgress}</p>
             </div>
-            <div className="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center">
-              <i className="fas fa-spinner text-blue-500 text-xl"></i>
+            <div style={{ width: '48px', height: '48px', background: '#eff6ff', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <i className="fas fa-spinner" style={{ color: '#3b82f6', fontSize: '20px' }}></i>
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-          <div className="flex items-center justify-between">
+        <div style={{ background: theme.bgSecondary, borderRadius: '12px', border: `1px solid ${theme.border}`, padding: '20px', boxShadow: theme.shadow }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
-              <p className="text-sm text-gray-500">Bloquées</p>
-              <p className="text-3xl font-bold text-red-600 mt-1">{blocked}</p>
+              <p style={{ fontSize: '14px', color: theme.textSecondary, marginBottom: '4px' }}>Bloquées</p>
+              <p style={{ fontSize: '30px', fontWeight: 'bold', color: theme.statusError, marginTop: '4px' }}>{blocked}</p>
             </div>
-            <div className="w-12 h-12 bg-red-50 rounded-lg flex items-center justify-center">
-              <i className="fas fa-exclamation-triangle text-red-500 text-xl"></i>
+            <div style={{ width: '48px', height: '48px', background: '#fef2f2', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <i className="fas fa-exclamation-triangle" style={{ color: '#ef4444', fontSize: '20px' }}></i>
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-          <div className="flex items-center justify-between">
+        <div style={{ background: theme.bgSecondary, borderRadius: '12px', border: `1px solid ${theme.border}`, padding: '20px', boxShadow: theme.shadow }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
-              <p className="text-sm text-gray-500">Planifiées</p>
-              <p className="text-3xl font-bold text-amber-600 mt-1">{planned}</p>
+              <p style={{ fontSize: '14px', color: theme.textSecondary, marginBottom: '4px' }}>Planifiées</p>
+              <p style={{ fontSize: '30px', fontWeight: 'bold', color: theme.statusWarning, marginTop: '4px' }}>{planned}</p>
             </div>
-            <div className="w-12 h-12 bg-amber-50 rounded-lg flex items-center justify-center">
-              <i className="fas fa-calendar text-amber-500 text-xl"></i>
+            <div style={{ width: '48px', height: '48px', background: '#fffbeb', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <i className="fas fa-calendar" style={{ color: '#f59e0b', fontSize: '20px' }}></i>
             </div>
           </div>
         </div>
       </div>
 
       {/* Progress Bar */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-gray-900">Progression globale</h2>
-          <span className="text-2xl font-bold text-indigo-600">{avgProgress}%</span>
+      <div style={{ background: theme.bgSecondary, borderRadius: '12px', border: `1px solid ${theme.border}`, padding: '24px', boxShadow: theme.shadow }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+          <h2 style={{ fontSize: '18px', fontWeight: '600', color: theme.textPrimary }}>Progression globale</h2>
+          <span style={{ fontSize: '24px', fontWeight: 'bold', color: theme.primary }}>{avgProgress}%</span>
         </div>
-        <div className="w-full bg-gray-100 rounded-full h-4 overflow-hidden">
+        <div style={{ width: '100%', background: theme.bgTertiary, borderRadius: '9999px', height: '16px', overflow: 'hidden' }}>
           <div
-            className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-1000"
-            style={{ width: `${avgProgress}%` }}
+            style={{ height: '100%', borderRadius: '9999px', background: 'linear-gradient(to right, #6366f1, #8b5cf6)', transition: 'width 1s', width: `${avgProgress}%` }}
           ></div>
         </div>
-        <div className="flex justify-between mt-2 text-xs text-gray-500">
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px', fontSize: '12px', color: theme.textSecondary }}>
           <span>0%</span>
           <span>Objectif : 100% migration vers OCP 4.14</span>
           <span>100%</span>
@@ -108,31 +110,32 @@ export default function Dashboard() {
       </div>
 
       {/* Two columns */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '24px' }}>
         {/* Critical Apps */}
-        <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-            <i className="fas fa-shield-alt text-red-500"></i>
+        <div style={{ background: theme.bgSecondary, borderRadius: '12px', border: `1px solid ${theme.border}`, padding: '24px', boxShadow: theme.shadow }}>
+          <h2 style={{ fontSize: '18px', fontWeight: '600', color: theme.textPrimary, marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <i className="fas fa-shield-alt" style={{ color: '#ef4444' }}></i>
             Applications critiques
           </h2>
-          <div className="space-y-3">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {criticalApps.map(app => (
-              <div key={app.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+              <div key={app.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px', background: theme.bgTertiary, borderRadius: '8px' }}>
                 <div>
-                  <p className="font-medium text-gray-900">{app.name}</p>
-                  <p className="text-xs text-gray-500">{app.team}</p>
+                  <p style={{ fontWeight: '500', color: theme.textPrimary }}>{app.name}</p>
+                  <p style={{ fontSize: '12px', color: theme.textSecondary }}>{app.team}</p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-20 bg-gray-200 rounded-full h-2">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div style={{ width: '80px', background: theme.border, borderRadius: '9999px', height: '8px' }}>
                     <div
-                      className={`h-2 rounded-full ${
-                        app.migrationProgress === 100 ? 'bg-green-500' :
-                        app.migrationStatus === 'blocked' ? 'bg-red-500' : 'bg-blue-500'
-                      }`}
-                      style={{ width: `${app.migrationProgress}%` }}
+                      style={{
+                        height: '8px',
+                        borderRadius: '9999px',
+                        background: app.migrationProgress === 100 ? theme.statusSuccess : app.migrationStatus === 'blocked' ? theme.statusError : theme.statusInfo,
+                        width: `${app.migrationProgress}%`
+                      }}
                     ></div>
                   </div>
-                  <span className="text-sm font-medium text-gray-700">{app.migrationProgress}%</span>
+                  <span style={{ fontSize: '14px', fontWeight: '500', color: theme.textPrimary }}>{app.migrationProgress}%</span>
                 </div>
               </div>
             ))}
@@ -140,66 +143,80 @@ export default function Dashboard() {
         </div>
 
         {/* Helm Issues */}
-        <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-            <i className="fas fa-helm text-amber-500"></i>
-            <i className="fas fa-exclamation-circle text-amber-500"></i>
+        <div style={{ background: theme.bgSecondary, borderRadius: '12px', border: `1px solid ${theme.border}`, padding: '24px', boxShadow: theme.shadow }}>
+          <h2 style={{ fontSize: '18px', fontWeight: '600', color: theme.textPrimary, marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <i className="fas fa-exclamation-circle" style={{ color: '#f59e0b' }}></i>
             Alertes Charts Helm
           </h2>
-          <div className="space-y-3">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {helmIssues.map(app => (
-              <div key={app.id} className="p-3 bg-amber-50 border border-amber-100 rounded-lg">
-                <div className="flex items-center justify-between">
-                  <p className="font-medium text-gray-900">{app.name}</p>
-                  <span className={`text-xs px-2 py-1 rounded-full font-medium ${
-                    app.helmChart.status === 'missing_resources' ? 'bg-amber-100 text-amber-700' :
-                    app.helmChart.status === 'outdated' ? 'bg-orange-100 text-orange-700' :
-                    'bg-red-100 text-red-700'
-                  }`}>
+              <div key={app.id} style={{ padding: '12px', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <p style={{ fontWeight: '500', color: theme.textPrimary }}>{app.name}</p>
+                  <span style={{
+                    fontSize: '12px',
+                    padding: '4px 8px',
+                    borderRadius: '12px',
+                    fontWeight: '500',
+                    background: app.helmChart.status === 'missing_resources' ? '#fef3c7' : app.helmChart.status === 'outdated' ? '#fed7aa' : '#fecaca',
+                    color: app.helmChart.status === 'missing_resources' ? '#92400e' : app.helmChart.status === 'outdated' ? '#9a3412' : '#991b1b'
+                  }}>
                     {app.helmChart.status === 'missing_resources' ? 'Ressources manquantes' :
                      app.helmChart.status === 'outdated' ? 'Obsolète' : 'Erreur'}
                   </span>
                 </div>
-                <p className="text-xs text-gray-500 mt-1">
+                <p style={{ fontSize: '12px', color: theme.textSecondary, marginTop: '4px' }}>
                   {app.helmChart.resources.filter(r => r.status !== 'present').map(r => r.name).join(', ')}
                 </p>
               </div>
             ))}
             {helmIssues.length === 0 && (
-              <p className="text-gray-500 text-center py-4">Tous les charts Helm sont valides ✅</p>
+              <p style={{ color: theme.textSecondary, textAlign: 'center', padding: '16px' }}>Tous les charts Helm sont valides ✅</p>
             )}
           </div>
         </div>
       </div>
 
       {/* Recent Activity */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-          <i className="fas fa-history text-indigo-500"></i>
+      <div style={{ background: theme.bgSecondary, borderRadius: '12px', border: `1px solid ${theme.border}`, padding: '24px', boxShadow: theme.shadow }}>
+        <h2 style={{ fontSize: '18px', fontWeight: '600', color: theme.textPrimary, marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <i className="fas fa-history" style={{ color: theme.primary }}></i>
           Activité récente
         </h2>
-        <div className="space-y-2">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {applications
             .flatMap(app => app.history.map(h => ({ ...h, appName: app.name })))
             .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
             .slice(0, 8)
             .map((event, idx) => (
-              <div key={idx} className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg transition-colors">
-                <div className={`w-2 h-2 rounded-full ${
-                  event.environment === 'prod' ? 'bg-red-500' :
-                  event.environment === 'preprod' ? 'bg-purple-500' :
-                  event.environment === 'staging' ? 'bg-amber-500' : 'bg-blue-500'
-                }`}></div>
-                <div className="flex-1">
-                  <span className="font-medium text-gray-900 text-sm">{event.appName}</span>
-                  <span className="text-gray-500 text-sm ml-2">— {event.event}</span>
+              <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', borderRadius: '8px', transition: 'background 0.2s' }}
+                onMouseEnter={(e) => e.currentTarget.style.background = theme.bgTertiary}
+                onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+              >
+                <div style={{
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
+                  background: event.environment === 'prod' ? '#ef4444' :
+                             event.environment === 'preprod' ? '#a855f7' :
+                             event.environment === 'staging' ? '#f59e0b' : '#3b82f6'
+                }}></div>
+                <div style={{ flex: '1' }}>
+                  <span style={{ fontWeight: '500', color: theme.textPrimary, fontSize: '14px' }}>{event.appName}</span>
+                  <span style={{ color: theme.textSecondary, fontSize: '14px', marginLeft: '8px' }}>— {event.event}</span>
                 </div>
-                <span className="text-xs text-gray-400">{event.date}</span>
-                <span className={`text-xs px-2 py-0.5 rounded-full ${
-                  event.environment === 'prod' ? 'bg-red-50 text-red-600' :
-                  event.environment === 'preprod' ? 'bg-purple-50 text-purple-600' :
-                  event.environment === 'staging' ? 'bg-amber-50 text-amber-600' : 'bg-blue-50 text-blue-600'
-                }`}>{event.environment}</span>
+                <span style={{ fontSize: '12px', color: theme.textTertiary }}>{event.date}</span>
+                <span style={{
+                  fontSize: '12px',
+                  padding: '2px 8px',
+                  borderRadius: '12px',
+                  background: event.environment === 'prod' ? '#fef2f2' :
+                             event.environment === 'preprod' ? '#faf5ff' :
+                             event.environment === 'staging' ? '#fffbeb' : '#eff6ff',
+                  color: event.environment === 'prod' ? '#991b1b' :
+                         event.environment === 'preprod' ? '#7e22ce' :
+                         event.environment === 'staging' ? '#92400e' : '#1e40af'
+                }}>{event.environment}</span>
               </div>
             ))}
         </div>

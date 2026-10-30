@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { applications, Environment } from '../data/applications';
+import { useTheme } from '../hooks/useTheme';
 
 export default function EnvironmentMonitor() {
+  const { theme } = useTheme();
   const [currentTime, setCurrentTime] = useState(new Date());
   const [selectedEnv, setSelectedEnv] = useState<Environment | 'all'>('all');
 
@@ -12,18 +14,11 @@ export default function EnvironmentMonitor() {
 
   const environments: Environment[] = ['dev', 'staging', 'preprod', 'prod'];
 
-  const envConfig: Record<Environment, { label: string; headerBg: string; headerBorder: string; headerText: string; iconColor: string; dot: string; icon: string }> = {
-    dev: { label: 'DEV', headerBg: 'bg-blue-50', headerBorder: 'border-blue-100', headerText: 'text-blue-700', iconColor: 'text-blue-500', dot: 'bg-blue-500', icon: 'fa-flask' },
-    staging: { label: 'STAGING', headerBg: 'bg-amber-50', headerBorder: 'border-amber-100', headerText: 'text-amber-700', iconColor: 'text-amber-500', dot: 'bg-amber-500', icon: 'fa-vial' },
-    preprod: { label: 'PREPROD', headerBg: 'bg-purple-50', headerBorder: 'border-purple-100', headerText: 'text-purple-700', iconColor: 'text-purple-500', dot: 'bg-purple-500', icon: 'fa-clipboard-check' },
-    prod: { label: 'PROD', headerBg: 'bg-red-50', headerBorder: 'border-red-100', headerText: 'text-red-700', iconColor: 'text-red-500', dot: 'bg-red-500', icon: 'fa-globe' },
-  };
-
-  const btnColors: Record<Environment, string> = {
-    dev: 'bg-blue-600',
-    staging: 'bg-amber-600',
-    preprod: 'bg-purple-600',
-    prod: 'bg-red-600',
+  const envConfig: Record<Environment, { label: string; color: string; icon: string }> = {
+    dev: { label: 'DEV', color: '#3b82f6', icon: 'fa-flask' },
+    staging: { label: 'STAGING', color: '#f59e0b', icon: 'fa-vial' },
+    preprod: { label: 'PREPROD', color: '#a855f7', icon: 'fa-clipboard-check' },
+    prod: { label: 'PROD', color: '#ef4444', icon: 'fa-globe' },
   };
 
   const getDeploymentsForEnv = (env: Environment) => {
@@ -43,80 +38,88 @@ export default function EnvironmentMonitor() {
   const failedApps = allDeployments.filter(d => d.status === 'failed').length;
 
   return (
-    <div className="space-y-6">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Monitoring Environnements</h1>
-          <p className="text-gray-500 mt-1">État en temps réel des déploiements</p>
+          <h1 style={{ fontSize: '24px', fontWeight: 'bold', color: theme.textPrimary, marginBottom: '4px' }}>Monitoring Environnements</h1>
+          <p style={{ color: theme.textSecondary, fontSize: '14px' }}>État en temps réel des déploiements</p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="text-right">
-            <p className="text-sm font-mono text-gray-700">{currentTime.toLocaleTimeString('fr-FR')}</p>
-            <p className="text-xs text-gray-500">{currentTime.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ textAlign: 'right' }}>
+            <p style={{ fontSize: '14px', fontFamily: 'monospace', color: theme.textPrimary }}>{currentTime.toLocaleTimeString('fr-FR')}</p>
+            <p style={{ fontSize: '12px', color: theme.textSecondary }}>{currentTime.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
           </div>
-          <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-lg px-3 py-2">
-            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-            <span className="text-xs text-green-700 font-medium">LIVE</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '8px', padding: '8px 12px' }}>
+            <div style={{ width: '8px', height: '8px', background: '#22c55e', borderRadius: '50%' }}></div>
+            <span style={{ fontSize: '12px', color: '#15803d', fontWeight: '500' }}>LIVE</span>
           </div>
         </div>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
-              <i className="fas fa-server text-blue-500"></i>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+        <div style={{ background: theme.bgSecondary, borderRadius: '12px', border: `1px solid ${theme.border}`, padding: '16px', boxShadow: theme.shadow }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ width: '40px', height: '40px', background: '#eff6ff', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <i className="fas fa-server" style={{ color: '#3b82f6' }}></i>
             </div>
             <div>
-              <p className="text-2xl font-bold text-gray-900">{allDeployments.length}</p>
-              <p className="text-xs text-gray-500">Déploiements actifs</p>
+              <p style={{ fontSize: '24px', fontWeight: 'bold', color: theme.textPrimary }}>{allDeployments.length}</p>
+              <p style={{ fontSize: '12px', color: theme.textSecondary }}>Déploiements actifs</p>
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-green-50 rounded-lg flex items-center justify-center">
-              <i className="fas fa-check text-green-500"></i>
+        <div style={{ background: theme.bgSecondary, borderRadius: '12px', border: `1px solid ${theme.border}`, padding: '16px', boxShadow: theme.shadow }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ width: '40px', height: '40px', background: '#f0fdf4', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <i className="fas fa-check" style={{ color: '#22c55e' }}></i>
             </div>
             <div>
-              <p className="text-2xl font-bold text-green-600">{healthyPods}/{totalPods}</p>
-              <p className="text-xs text-gray-500">Pods sains</p>
+              <p style={{ fontSize: '24px', fontWeight: 'bold', color: theme.statusSuccess }}>{healthyPods}/{totalPods}</p>
+              <p style={{ fontSize: '12px', color: theme.textSecondary }}>Pods sains</p>
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-red-50 rounded-lg flex items-center justify-center">
-              <i className="fas fa-times text-red-500"></i>
+        <div style={{ background: theme.bgSecondary, borderRadius: '12px', border: `1px solid ${theme.border}`, padding: '16px', boxShadow: theme.shadow }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ width: '40px', height: '40px', background: '#fef2f2', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <i className="fas fa-times" style={{ color: '#ef4444' }}></i>
             </div>
             <div>
-              <p className="text-2xl font-bold text-red-600">{failedApps}</p>
-              <p className="text-xs text-gray-500">Déploiements en échec</p>
+              <p style={{ fontSize: '24px', fontWeight: 'bold', color: theme.statusError }}>{failedApps}</p>
+              <p style={{ fontSize: '12px', color: theme.textSecondary }}>Déploiements en échec</p>
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-indigo-50 rounded-lg flex items-center justify-center">
-              <i className="fas fa-percentage text-indigo-500"></i>
+        <div style={{ background: theme.bgSecondary, borderRadius: '12px', border: `1px solid ${theme.border}`, padding: '16px', boxShadow: theme.shadow }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ width: '40px', height: '40px', background: '#eff6ff', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <i className="fas fa-percentage" style={{ color: '#6366f1' }}></i>
             </div>
             <div>
-              <p className="text-2xl font-bold text-indigo-600">{totalPods > 0 ? Math.round((healthyPods / totalPods) * 100) : 0}%</p>
-              <p className="text-xs text-gray-500">Disponibilité</p>
+              <p style={{ fontSize: '24px', fontWeight: 'bold', color: theme.primary }}>{totalPods > 0 ? Math.round((healthyPods / totalPods) * 100) : 0}%</p>
+              <p style={{ fontSize: '12px', color: theme.textSecondary }}>Disponibilité</p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Environment Filter */}
-      <div className="flex gap-2 flex-wrap">
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
         <button
           onClick={() => setSelectedEnv('all')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-            selectedEnv === 'all' ? 'bg-indigo-600 text-white shadow-md' : 'bg-white border border-gray-200 text-gray-600 hover:border-indigo-200'
-          }`}
+          style={{
+            padding: '8px 16px',
+            borderRadius: '8px',
+            border: 'none',
+            background: selectedEnv === 'all' ? theme.primary : theme.bgSecondary,
+            color: selectedEnv === 'all' ? 'white' : theme.textPrimary,
+            cursor: 'pointer',
+            fontWeight: '500',
+            fontSize: '14px',
+            boxShadow: selectedEnv === 'all' ? theme.shadow : 'none'
+          }}
         >
           Tous
         </button>
@@ -128,14 +131,25 @@ export default function EnvironmentMonitor() {
             <button
               key={env}
               onClick={() => setSelectedEnv(env)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
-                selectedEnv === env ? `${btnColors[env]} text-white shadow-md` : 'bg-white border border-gray-200 text-gray-600 hover:border-indigo-200'
-              }`}
+              style={{
+                padding: '8px 16px',
+                borderRadius: '8px',
+                border: 'none',
+                background: selectedEnv === env ? config.color : theme.bgSecondary,
+                color: selectedEnv === env ? 'white' : theme.textPrimary,
+                cursor: 'pointer',
+                fontWeight: '500',
+                fontSize: '14px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                boxShadow: selectedEnv === env ? theme.shadow : 'none'
+              }}
             >
               <i className={`fas ${config.icon}`}></i>
               {config.label}
-              {hasFailed && <span className="w-2 h-2 bg-white rounded-full"></span>}
-              <span className="text-xs opacity-70">({deployments.length})</span>
+              {hasFailed && <span style={{ width: '8px', height: '8px', background: 'white', borderRadius: '50%' }}></span>}
+              <span style={{ fontSize: '12px', opacity: '0.7' }}>({deployments.length})</span>
             </button>
           );
         })}
@@ -148,63 +162,70 @@ export default function EnvironmentMonitor() {
         if (deployments.length === 0) return null;
 
         return (
-          <div key={env} className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-            <div className={`px-6 py-3 ${config.headerBg} border-b ${config.headerBorder} flex items-center justify-between`}>
-              <div className="flex items-center gap-3">
-                <i className={`fas ${config.icon} ${config.iconColor}`}></i>
-                <h3 className={`font-bold ${config.headerText}`}>{config.label}</h3>
-                <span className="text-sm text-gray-500">{deployments.length} application(s)</span>
+          <div key={env} style={{ background: theme.bgSecondary, borderRadius: '12px', border: `1px solid ${theme.border}`, boxShadow: theme.shadow, overflow: 'hidden' }}>
+            <div style={{ padding: '12px 24px', background: `${config.color}10`, borderBottom: `1px solid ${config.color}30`, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <i className={`fas ${config.icon}`} style={{ color: config.color }}></i>
+                <h3 style={{ fontWeight: 'bold', color: config.color }}>{config.label}</h3>
+                <span style={{ fontSize: '14px', color: theme.textSecondary }}>{deployments.length} application(s)</span>
               </div>
-              <div className="flex items-center gap-2">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 {deployments.every(d => d.status === 'running') ? (
-                  <span className="flex items-center gap-1 text-xs text-green-600">
-                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: theme.statusSuccess }}>
+                    <div style={{ width: '8px', height: '8px', background: theme.statusSuccess, borderRadius: '50%' }}></div>
                     Tous opérationnels
                   </span>
                 ) : (
-                  <span className="flex items-center gap-1 text-xs text-red-600">
-                    <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: theme.statusError }}>
+                    <div style={{ width: '8px', height: '8px', background: theme.statusError, borderRadius: '50%' }}></div>
                     Incident détecté
                   </span>
                 )}
               </div>
             </div>
-            <div className="p-4 space-y-3">
+            <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {deployments.map(deploy => (
-                <div key={deploy.appName} className={`flex items-center justify-between p-3 rounded-lg border ${
-                  deploy.status === 'failed' ? 'bg-red-50 border-red-100' :
-                  deploy.status === 'deploying' ? 'bg-blue-50 border-blue-100' :
-                  'bg-gray-50 border-gray-100'
-                }`}>
-                  <div className="flex items-center gap-3">
-                    <span className={`text-lg ${
-                      deploy.status === 'running' ? '🟢' :
-                      deploy.status === 'failed' ? '🔴' :
-                      deploy.status === 'deploying' ? '🔄' : '🟡'
-                    }`}></span>
+                <div key={deploy.appName} style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '12px',
+                  borderRadius: '8px',
+                  border: `1px solid ${deploy.status === 'failed' ? '#fecaca' : theme.border}`,
+                  background: deploy.status === 'failed' ? '#fef2f2' : deploy.status === 'deploying' ? '#eff6ff' : theme.bgTertiary
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <span style={{ fontSize: '18px' }}>
+                      {deploy.status === 'running' ? '🟢' : deploy.status === 'failed' ? '🔴' : deploy.status === 'deploying' ? '🔄' : '🟡'}
+                    </span>
                     <div>
-                      <p className="font-medium text-gray-900 text-sm">{deploy.appName}</p>
-                      <p className="text-xs text-gray-500">v{deploy.version} • {deploy.team}</p>
+                      <p style={{ fontWeight: '500', color: theme.textPrimary, fontSize: '14px' }}>{deploy.appName}</p>
+                      <p style={{ fontSize: '12px', color: theme.textSecondary }}>v{deploy.version} • {deploy.team}</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-4">
-                    <div className="text-right">
-                      <p className="text-xs text-gray-500">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                    <div style={{ textAlign: 'right' }}>
+                      <p style={{ fontSize: '12px', color: theme.textSecondary }}>
                         {deploy.pods.filter(p => p.status === 'running').length}/{deploy.pods.length} pods
                       </p>
-                      <p className="text-xs text-gray-400">
+                      <p style={{ fontSize: '12px', color: theme.textTertiary }}>
                         {new Date(deploy.lastDeployed).toLocaleDateString('fr-FR')}
                       </p>
                     </div>
-                    <div className={`w-16 h-1.5 rounded-full overflow-hidden ${
-                      deploy.status === 'failed' ? 'bg-red-200' : 'bg-gray-200'
-                    }`}>
+                    <div style={{
+                      width: '64px',
+                      height: '6px',
+                      borderRadius: '3px',
+                      overflow: 'hidden',
+                      background: deploy.status === 'failed' ? '#fecaca' : theme.border
+                    }}>
                       <div
-                        className={`h-full rounded-full ${
-                          deploy.status === 'running' ? 'bg-green-500' :
-                          deploy.status === 'failed' ? 'bg-red-500' : 'bg-amber-500'
-                        }`}
-                        style={{ width: `${(deploy.pods.filter(p => p.status === 'running').length / deploy.pods.length) * 100}%` }}
+                        style={{
+                          height: '100%',
+                          borderRadius: '3px',
+                          background: deploy.status === 'running' ? theme.statusSuccess : deploy.status === 'failed' ? theme.statusError : theme.statusWarning,
+                          width: `${(deploy.pods.filter(p => p.status === 'running').length / deploy.pods.length) * 100}%`
+                        }}
                       ></div>
                     </div>
                   </div>
